@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "helpers"))
 
 from gen_types import CalculatorAddInput, UsersGetUserInput
-from rpc_client.client import NewAsyncClient, NewClient
+from rpc_client import NewAsyncClient, NewClient
 
 
 def main() -> None:

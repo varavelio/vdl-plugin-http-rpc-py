@@ -4,10 +4,20 @@ import { resolveGeneratorOptions } from "./resolve";
 
 describe("resolveGeneratorOptions", () => {
   it("resolves client defaults", () => {
-    expect(resolveGeneratorOptions(irb.pluginInput())).toEqual({
+    expect(
+      resolveGeneratorOptions(
+        irb.pluginInput({ options: { typesImport: "gen" } }),
+      ),
+    ).toEqual({
       target: "client",
-      typesImport: "",
+      typesImport: "gen",
     });
+  });
+
+  it("requires typesImport", () => {
+    expect(() => resolveGeneratorOptions(irb.pluginInput())).toThrowError(
+      'Missing required option "typesImport"',
+    );
   });
 
   it("accepts a typesImport module path", () => {

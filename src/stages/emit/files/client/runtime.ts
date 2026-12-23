@@ -119,7 +119,7 @@ const CORE_SOURCE = dedent(/* python */ `
           )
 
 
-  def as_error(error: BaseException) -> VdlError:
+  def _as_error(error: BaseException) -> VdlError:
       """Normalizes an arbitrary exception into a 'VdlError'."""
       if isinstance(error, VdlError):
           return error
@@ -442,9 +442,6 @@ const CORE_SOURCE = dedent(/* python */ `
               return HttpResponse(status=int(error.code), headers=headers, body=body)
 
 
-  UrllibSyncHttpAdapter = StdlibSyncHttpAdapter
-
-
   class StdlibAsyncHttpAdapter:
       """Default asynchronous adapter: runs the stdlib sync adapter in a thread."""
 
@@ -453,9 +450,6 @@ const CORE_SOURCE = dedent(/* python */ `
 
       async def send(self, request: HttpRequest) -> HttpResponse:
           return await asyncio.to_thread(_adapter_send_sync_checked, self._sync_adapter, request)
-
-
-  UrllibAsyncHttpAdapter = StdlibAsyncHttpAdapter
 
 
   def _adapter_send_sync_checked(adapter: Any, request: HttpRequest) -> HttpResponse:
@@ -650,7 +644,7 @@ const SYNC_RUNTIME_SOURCE = dedent(/* python */ `
               except VdlError:
                   raise
               except Exception as error:
-                  raise as_error(error) from error
+                  raise _as_error(error) from error
 
               request = HttpRequest(
                   method="POST",
@@ -1027,7 +1021,7 @@ const ASYNC_RUNTIME_SOURCE = dedent(/* python */ `
               except VdlError:
                   raise
               except Exception as error:
-                  raise as_error(error) from error
+                  raise _as_error(error) from error
 
               request = HttpRequest(
                   method="POST",

@@ -69,7 +69,20 @@ describe("generate", () => {
   it("generates a Python client module", () => {
     const output = generate(createBaseInput());
     expect(output.errors).toBeUndefined();
-    expect(output.files?.map((file) => file.path)).toEqual(["client.py"]);
+    expect(output.files?.map((file) => file.path)).toEqual([
+      "client.py",
+      "__init__.py",
+    ]);
+
+    const initContent = fileContent(output, "__init__.py");
+    expect(initContent).toContain("from .client import (");
+    expect(initContent).toContain("    NewClient,");
+    expect(initContent).toContain("    VdlError,");
+    expect(initContent).toContain("    VDL_PROCS,");
+    expect(initContent).toContain("    MessagesServiceClient,");
+    expect(initContent).not.toContain("UrllibSyncHttpAdapter");
+    expect(initContent).not.toContain("DEFAULT_MAX_RESPONSE_BODY_BYTES");
+    expect(initContent).not.toContain('"as_error"');
 
     const content = fileContent(output, "client.py");
     expect(content).toContain("from gen.types import (");
@@ -99,12 +112,13 @@ describe("generate", () => {
     expect(content).not.toContain("class Server");
   });
 
-  it("imports types from the same package when typesImport is omitted", () => {
-    const output = generate({
-      ...createBaseInput(),
-      options: {},
-    });
-    expect(fileContent(output, "client.py")).toContain("from . import (");
+  it("throws when typesImport is omitted", () => {
+    expect(() =>
+      generate({
+        ...createBaseInput(),
+        options: {},
+      }),
+    ).toThrowError('Missing required option "typesImport"');
   });
 
   it("emits no files when the schema has no RPC procs", () => {

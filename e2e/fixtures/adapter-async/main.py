@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "helpers"))
 
-from rpc_client.client import (
+from rpc_client import (
     HttpResponse,
     NewAsyncClient,
     NewClient,

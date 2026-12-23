@@ -32,7 +32,7 @@
 </p>
 
 This plugin generates an HTTP RPC **client only**, with both a synchronous
-and an asynchronous interface in a single module. Generated code has zero
+and an asynchronous interface in a single package. Generated code has zero
 third-party dependencies: it only uses the Python standard library and
 requires Python 3.11 or newer.
 
@@ -63,22 +63,22 @@ const config = {
 }
 ```
 
-Run your normal VDL generation command (`vdl generate`). The RPC block writes a single `client.py` module into its `outDir`. Schemas without `@httpRpc` procedures emit no file.
+Run your normal VDL generation command (`vdl generate`). The RPC block writes a `client.py` module plus an `__init__.py` that re-exports its public API into its `outDir`, so the client is imported from the package itself (`from rpc_client import NewClient`). Schemas without `@httpRpc` procedures emit no file.
 
 ## Plugin Options
 
 All options are optional.
 
-| Option        | Type   | Default  | What it changes                                                                                                                                                                                                                           |
-| ------------- | ------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `typesImport` | string | `""`     | Absolute Python module path that exports the generated model types (for example `"gen_types"` or `"gen_types.types"`). Empty imports the types from the same package as the client, so generate models and client into the same `outDir`. |
-| `target`      | string | `client` | Accepted for configuration familiarity with other plugins. Must be `"client"`; this plugin is client-only.                                                                                                                                |
+| Option        | Type   | Default  | What it changes                                                                                                                                                                                                                                      |
+| ------------- | ------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `typesImport` | string | required | Absolute Python module path that exports the generated model types (for example `"gen_types"` or `"gen_types.types"`). Generate models and client into different `outDir`s: both plugins emit `__init__.py`, and VDL rejects duplicate output paths. |
+| `target`      | string | `client` | Accepted for configuration familiarity with other plugins. Must be `"client"`; this plugin is client-only.                                                                                                                                           |
 
 ## Usage
 
 ```python
 from gen_types import CalculatorAddInput
-from rpc_client.client import NewClient
+from rpc_client import NewClient
 
 client = NewClient("http://localhost:8080/rpc").build()
 
@@ -93,7 +93,7 @@ Inputs accept the generated model instance or a plain `dict` with wire keys. Pro
 ```python
 import asyncio
 
-from rpc_client.client import NewAsyncClient
+from rpc_client import NewAsyncClient
 
 
 async def main() -> None:
@@ -112,7 +112,7 @@ Cancelling the surrounding asyncio task cancels the call (`asyncio.CancelledErro
 Both clients work through a small adapter interface, so you can plug in any HTTP stack (`httpx`, `requests`, aiohttp, test doubles, ...) without changing call sites:
 
 ```python
-from rpc_client.client import HttpRequest, HttpResponse
+from rpc_client import HttpRequest, HttpResponse
 
 
 class SyncAdapter:
@@ -139,7 +139,7 @@ With no adapter configured:
 Configuration is layered: procedure builder overrides service defaults, which override client (builder) defaults.
 
 ```python
-from rpc_client.client import NewClient, RetryConfig
+from rpc_client import NewClient, RetryConfig
 
 
 def add_token(headers: dict[str, str]) -> None:
@@ -185,7 +185,7 @@ Validating deciders, header providers and interceptors may be plain or `async de
 Application errors (`ok: false` envelopes, HTTP 200) raise `VdlError` with the server-provided fields:
 
 ```python
-from rpc_client.client import InvalidOutputError, VdlError
+from rpc_client import InvalidOutputError, VdlError
 
 try:
     client.rpcs.users().procs.get_user().execute(...)

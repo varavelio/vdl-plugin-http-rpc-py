@@ -5,7 +5,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "helpers"))
 from rpc_server import RpcTestServer, ok
 
 from gen_types import CalculatorAddInput
-from rpc_client.client import VDL_PATHS, VDL_PROCS, NewClient
+from rpc_client import VDL_PATHS, VDL_PROCS, NewClient
 
 
 def main() -> None:

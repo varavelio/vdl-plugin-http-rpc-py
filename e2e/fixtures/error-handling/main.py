@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "helpers"))
 from rpc_server import RpcTestServer, err
 
 from gen_types import CalculatorDivideInput
-from rpc_client.client import NewAsyncClient, NewClient, VdlError
+from rpc_client import NewAsyncClient, NewClient, VdlError
 
 
 def main() -> None:

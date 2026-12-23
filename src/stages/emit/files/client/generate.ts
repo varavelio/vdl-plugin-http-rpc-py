@@ -483,7 +483,14 @@ function renderProcBuilder(flavor: Flavor, proc: ProcDescriptor): string {
   ].join("\n");
 }
 
-function renderAllSection(context: GeneratorContext): string {
+/**
+ * Returns the curated public API names exported by both `client.py`
+ * (`__all__`) and the package `__init__.py`. Only names a user genuinely
+ * needs are listed: client/builders/factories, errors, adapter contract
+ * types and defaults, configuration and callback types, catalog types and
+ * catalogs, plus generated service client classes.
+ */
+function publicClientNames(context: GeneratorContext): string[] {
   const names: string[] = [
     "Annotation",
     "AsyncClient",
@@ -495,7 +502,6 @@ function renderAllSection(context: GeneratorContext): string {
     "AsyncRetryDecider",
     "Client",
     "ClientBuilder",
-    "DEFAULT_MAX_RESPONSE_BODY_BYTES",
     "HttpRequest",
     "HttpResponse",
     "InvalidInputError",
@@ -514,12 +520,9 @@ function renderAllSection(context: GeneratorContext): string {
     "SyncInvoker",
     "SyncRetryDecider",
     "TimeoutConfig",
-    "UrllibAsyncHttpAdapter",
-    "UrllibSyncHttpAdapter",
     "VDL_PATHS",
     "VDL_PROCS",
     "VdlError",
-    "as_error",
     "input_as",
   ];
 
@@ -528,6 +531,36 @@ function renderAllSection(context: GeneratorContext): string {
     names.push(`Async${service.name}ServiceClient`);
   }
 
-  names.sort();
-  return `__all__ = ${renderPythonLiteral(names)}`;
+  return names.sort();
+}
+
+function renderAllSection(context: GeneratorContext): string {
+  return `__all__ = ${renderPythonLiteral(publicClientNames(context))}`;
+}
+
+/**
+ * Emits the package `__init__.py` re-exporting the curated public API from
+ * `.client`, so users import `from rpc_client import NewClient` instead of
+ * reaching into the submodule.
+ */
+export function generateInitFile(context: GeneratorContext): PluginOutputFile {
+  const names = publicClientNames(context);
+  const imports = names.map((name) => `    ${name},`).join("\n");
+
+  const content = [
+    '"""Generated VDL HTTP RPC Python client package.',
+    "",
+    "The client implementation lives in `.client`; this package re-exports",
+    "its curated public API for convenient imports.",
+    '"""',
+    "",
+    "from .client import (",
+    imports,
+    ")",
+    "",
+    `__all__ = ${renderPythonLiteral(names)}`,
+    "",
+  ].join("\n");
+
+  return { path: "__init__.py", content };
 }

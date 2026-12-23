@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "helpers"))
 from rpc_server import RpcTestServer, ok
 
-from rpc_client.client import NewAsyncClient
+from rpc_client import NewAsyncClient
 
 
 async def main() -> None:
