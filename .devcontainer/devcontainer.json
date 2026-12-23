@@ -11,7 +11,8 @@
         "varavel.vdl",
         "dprint.dprint",
         "biomejs.biome",
-        "vitest.explorer"
+        "vitest.explorer",
+        "ms-python.python"
       ],
       "settings": {
         "editor.formatOnSave": true,
