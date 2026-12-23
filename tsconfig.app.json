@@ -4,5 +4,8 @@
   "exclude": [
     "src/**/*.test.ts",
     "src/**/*.spec.ts"
-  ]
+  ],
+  "compilerOptions": {
+    "composite": false
+  }
 }

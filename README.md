@@ -6,10 +6,10 @@
   />
 </p>
 
-<h1 align="center">VDL Plugin Template</h1>
+<h1 align="center">VDL HTTP RPC Python Plugin</h1>
 
 <p align="center">
-  Starter template for building a VDL plugin in TypeScript.
+  Generate Python <strong>HTTP RPC clients</strong> (sync and async) from annotation-based VDL services.
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
       alt="A Varavel project"
     />
   </a>
-  <a href="https://varavel.com/vdl">
+  <a href="https://vdl.varavel.com">
     <img
       src="https://cdn.jsdelivr.net/gh/varavelio/brand@1.0.0/dist/badges/vdl-plugin.svg"
       alt="VDL Plugin"
@@ -27,126 +27,205 @@
   </a>
 </p>
 
-## What is included
+<p align="center">
+  Strictly follows <a href="https://vdl.varavel.com/docs/protocols/http-rpc/">VPP-2: HTTP-RPC</a>.
+</p>
 
-It includes the VDL plugin SDK, a small code generator, formatting and linting tools, a test setup, an included devcontainer, and a GitHub Actions workflow so you can go from idea to releasable plugin quickly.
+This plugin generates an HTTP RPC **client only**, with both a synchronous
+and an asynchronous interface in a single module. Generated code has zero
+third-party dependencies: it only uses the Python standard library and
+requires Python 3.11 or newer.
 
-- `src/index.ts` with a minimal `definePlugin(...)` entrypoint.
-- [`@varavel/vdl-plugin-sdk`](https://github.com/varavelio/vdl-plugin-sdk) for typed plugin input/output, typed VDL IR, option helpers, and the `vdl-plugin` build/check CLI.
-- [`@varavel/gen`](https://github.com/varavelio/gen-ts) to make string-based code generation easier.
-- TypeScript configuration ready to go based on `@varavel/vdl-plugin-sdk/tsconfig.base.json`.
-- `Biome` and `dprint` for linting and formatting.
-- `Vitest` for tests.
-- A ready-to-use `.devcontainer/` with Node 26, useful CLI tools, and VS Code extensions for VDL, Biome, dprint, and Vitest.
-- A GitHub Actions workflow in `.github/workflows/ci.yaml` that runs `npm run ci` on pushes, pull requests, and manual triggers.
+Data models come from [`varavelio/vdl-plugin-py`](https://github.com/varavelio/vdl-plugin-py): generate types first, then point this plugin at them. The plugin reuses the exact model class names that plugin generates (for example `MessagesSendInput` / `MessagesSendOutput`).
 
-## Project layout
+## Quick Start
 
-- `.devcontainer/` reproducible development environment.
-- `.github/workflows/ci.yaml` CI pipeline.
-- `biome.json` JavaScript and TypeScript formatting/lint rules.
-- `dprint.json` formatting for Markdown, JSON, and YAML.
-- `src/index.ts` plugin source.
-- `dist/index.js` built plugin bundle consumed by VDL from GitHub releases.
-
-## Getting started
-
-1. Use this repository as a template.
-2. Install dependencies:
-
-```bash
-npm install
-```
-
-3. Implement your plugin in `src/index.ts`.
-4. Run `npm run check` while iterating.
-5. Run `npm run build` to produce `dist/index.js`.
-
-Your plugin entrypoint receives:
-
-- `input.version` the VDL version.
-- `input.options` plugin options from `vdl.config.vdl`.
-- `input.ir` the fully prepared VDL IR used to generate files.
-
-Your plugin returns generated `files`, and it can also return `errors` when generation should stop.
-
-## NPM scripts
-
-- `npm run build` bundles `src/index.ts` into `dist/index.js`.
-- `npm run check` runs TypeScript type checks for the plugin.
-- `npm run format` formats the repository using dprint and Biome.
-- `npm run lint` validates formatting and lint rules using dprint and Biome.
-- `npm run test` runs the Vitest suite. It is configured to pass even if you have not added tests yet.
-- `npm run ci` runs the full verification flow: lint, type-check, test, and build.
-
-## Code generation
-
-This template already includes [`@varavel/gen`](https://www.npmjs.com/package/@varavel/gen).
-
-It is useful when you want to build generated files with predictable indentation and block structure instead of manually concatenating strings.
-
-```ts
-import { newGenerator } from "@varavel/gen";
-
-const g = newGenerator();
-
-g.line("export interface User {");
-g.block(() => {
-  g.line("id: string;");
-  g.line("name: string;");
-});
-g.line("}");
-
-const content = g.toString();
-```
-
-If you want real plugin examples, here is the code for two official plugins:
-
-- [`varavelio/vdl-plugin-go`](https://github.com/varavelio/vdl-plugin-go)
-- [`varavelio/vdl-plugin-ts`](https://github.com/varavelio/vdl-plugin-ts)
-
-## Devcontainer and CI
-
-The included devcontainer installs dependencies on creation and gives you a consistent environment with the expected tooling already configured.
-
-If you want to use it, check the [Dev Containers documentation](https://code.visualstudio.com/docs/devcontainers/containers). You need Docker and VS Code (or fork like cursor, antigravity, etc), and using them is strongly recommended because they remove most local setup friction and make the development workflow much easier.
-
-The GitHub workflow uses the devcontainer in CI as well (without you having to do anything extra), so local development and CI stay aligned.
-
-## Releasing and deployment
-
-VDL plugins do not need to be published to npm.
-
-Release flow:
-
-1. Build your plugin with `npm run build`.
-2. Commit your source code and the generated `dist/index.js` file.
-3. Create a GitHub release with a tag such as `v0.1.0` after `dist/index.js` is already committed.
-4. That is enough for VDL users to consume the plugin from GitHub.
-
-This template intentionally keeps `dist/` out of `.gitignore` because `dist/index.js` is part of the distributable plugin.
-
-Example plugin reference in VDL config (`vdl.config.vdl`):
+Generate Python models, then the HTTP RPC client:
 
 ```vdl
 const config = {
   version 1
   plugins [
     {
-      src "varavelio/vdl-plugin-go@v0.1.0" // GitHub username/repo@version
+      src "varavelio/vdl-plugin-py@<version>" // Use a version from plugin releases
       schema "./schema.vdl"
-      outDir "./gen/go"
+      outDir "./gen_types"
+    }
+    {
+      src "varavelio/vdl-plugin-http-rpc-py@<version>" // Use a version from plugin releases
+      schema "./schema.vdl"
+      outDir "./rpc_client"
       options {
-        // Additional options for the plugin can be specified here
+        typesImport "gen_types"
       }
     }
   ]
 }
 ```
 
-## License note
+Run your normal VDL generation command (`vdl generate`). The RPC block writes a single `client.py` module into its `outDir`. Schemas without `@httpRpc` procedures emit no file.
 
-Using MIT for your plugin is not mandatory, but it is strongly appreciated. A permissive license makes it easier for more people to adopt, study, improve, and contribute back to the ecosystem, which helps everyone benefit from better VDL plugins.
+## Plugin Options
+
+All options are optional.
+
+| Option        | Type   | Default  | What it changes                                                                                                                                                                                                                           |
+| ------------- | ------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `typesImport` | string | `""`     | Absolute Python module path that exports the generated model types (for example `"gen_types"` or `"gen_types.types"`). Empty imports the types from the same package as the client, so generate models and client into the same `outDir`. |
+| `target`      | string | `client` | Accepted for configuration familiarity with other plugins. Must be `"client"`; this plugin is client-only.                                                                                                                                |
+
+## Usage
+
+```python
+from gen_types import CalculatorAddInput
+from rpc_client.client import NewClient
+
+client = NewClient("http://localhost:8080/rpc").build()
+
+result = client.calculator.add.execute(CalculatorAddInput(a=10, b=32))
+print(result.sum)
+```
+
+Inputs accept the generated model instance or a plain `dict` with wire keys. Procedures without `output` return `None`; procedures without `input` are called with no argument.
+
+### Async client
+
+```python
+import asyncio
+
+from rpc_client.client import NewAsyncClient
+
+
+async def main() -> None:
+    client = NewAsyncClient("http://localhost:8080/rpc").build()
+    result = await client.calculator.add.execute({"a": 10, "b": 32})
+    print(result.sum)
+
+
+asyncio.run(main())
+```
+
+Cancelling the surrounding asyncio task cancels the call (`asyncio.CancelledError` propagates).
+
+### HTTP adapters
+
+Both clients work through a small adapter interface, so you can plug in any HTTP stack (`httpx`, `requests`, aiohttp, test doubles, ...) without changing call sites:
+
+```python
+from rpc_client.client import HttpRequest, HttpResponse
+
+
+class SyncAdapter:
+    def send(self, request: HttpRequest) -> HttpResponse:
+        ...  # perform the request, return HttpResponse(status, headers, body)
+
+
+class AsyncAdapter:
+    async def send(self, request: HttpRequest) -> HttpResponse:
+        ...
+```
+
+Pass an adapter instance — or a plain callable taking an `HttpRequest` — with `with_adapter(...)` on the builder, or as the `adapter=` argument of `Client(...)` / `AsyncClient(...)`. Adapters receive the method, URL, headers, body, and effective timeout.
+
+With no adapter configured:
+
+- the sync client uses `StdlibSyncHttpAdapter`, built on `urllib.request`;
+- the async client uses `StdlibAsyncHttpAdapter`, which runs that same sync adapter in a thread via `asyncio.to_thread` - still zero dependencies. For production async workloads, supply an adapter backed by your async HTTP library.
+
+### Headers, interceptors, retries, timeouts
+
+Configuration is layered: procedure builder overrides service defaults, which override client (builder) defaults.
+
+```python
+from rpc_client.client import NewClient, RetryConfig
+
+
+def add_token(headers: dict[str, str]) -> None:
+    headers["authorization"] = "Bearer ..."  # runs before every attempt
+
+
+def logging_interceptor(info, nxt):
+    print(info.rpc_name, info.proc_name, info.input_as(CalculatorAddInput))
+    return nxt(info)
+
+
+client = (
+    NewClient("http://localhost:8080/rpc")
+    .with_global_header("x-client", "demo")
+    .with_header_provider(add_token)
+    .with_interceptor(logging_interceptor)
+    .with_retries(max_attempts=3, initial_delay=0.1, max_delay=1.0)
+    .with_timeout(5.0)
+    .with_max_response_body_bytes(1024 * 1024)
+    .build()
+)
+
+# Service defaults, applied to every Calculator call:
+client.calculator.with_header("x-service", "calculator")
+
+# Per-call overrides:
+result = (
+    client.calculator.add
+    .with_header("x-call", "one-off")
+    .with_retry_config(RetryConfig(max_attempts=5, initial_delay=0.05))
+    .with_timeout(2.0)
+    .execute(CalculatorAddInput(a=1, b=2))
+)
+```
+
+Defaults: one attempt, 30 second timeout, 4 MiB response cap. Retries are on by default only for transport failures and HTTP 5xx; a custom `should_retry` decider receives a `RetryDecisionContext` and decides.
+
+Validating deciders, header providers and interceptors may be plain or `async def` callables on the async client; on the sync client they must be synchronous.
+
+### Errors
+
+Application errors (`ok: false` envelopes, HTTP 200) raise `VdlError` with the server-provided fields:
+
+```python
+from rpc_client.client import InvalidOutputError, VdlError
+
+try:
+    client.users.get_user.execute(...)
+except VdlError as error:
+    error.message    # human-readable message
+    error.category   # optional error class, e.g. "NotFound"
+    error.code       # optional machine-readable code, e.g. "USER_NOT_FOUND"
+    error.details    # optional structured context dict
+```
+
+Transport and decoding failures are also `VdlError` instances, distinguished by `code`: `BAD_STATUS` (non-200), `REQUEST_TIMEOUT`, `TRANSPORT_ERROR`, `BODY_TOO_LARGE`, `DECODE_RESPONSE`, `ENCODE_INPUT`. Invalid inputs raise `InvalidInputError` before anything is sent; malformed outputs raise `InvalidOutputError`.
+
+### Catalogs
+
+Both clients ship the VPP-2 catalogs as module constants:
+
+- `VDL_PROCS`: every procedure with `rpc_name`, `rpc_route`, `name`, `path`, `has_input`, `has_output`, and its non-marker annotations.
+- `VDL_PATHS`: nested `rpc_name -> proc_name -> path` mapping.
+
+Annotations are copied per request, so interceptors cannot mutate catalog state across calls.
+
+## Services Look Like This
+
+Services are plain VDL types: `@httpRpc` marks the service, `@proc` marks each procedure. `input` and `output` are optional.
+
+```vdl
+@httpRpc
+type Calculator {
+  @proc
+  add {
+    input {
+      a int
+      b int
+    }
+
+    output {
+      sum int
+    }
+  }
+}
+```
+
+The client calls `POST <baseURL>/calculator/add` (VPP-2 `lowerFirst` route rule) with a JSON body — `{}` when the procedure has no input — and decodes the `{ok, output}` / `{ok: false, error}` envelope. See [SECURITY.md](SECURITY.md) for response-size, validation, and error-handling guarantees.
 
 ## License
 
