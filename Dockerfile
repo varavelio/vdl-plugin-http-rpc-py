@@ -3,7 +3,7 @@
 #########
 
 # Use node as the base image
-FROM node:26.12.0-trixie as tools
+FROM node:26.15.1-trixie as tools
 
 # Install uv and python
 COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /uvx /bin/

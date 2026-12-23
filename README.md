@@ -116,13 +116,15 @@ from rpc_client.client import HttpRequest, HttpResponse
 
 
 class SyncAdapter:
-    def send(self, request: HttpRequest) -> HttpResponse:
-        ...  # perform the request, return HttpResponse(status, headers, body)
+    def send(
+        self, request: HttpRequest
+    ) -> (
+        HttpResponse
+    ): ...  # perform the request, return HttpResponse(status, headers, body)
 
 
 class AsyncAdapter:
-    async def send(self, request: HttpRequest) -> HttpResponse:
-        ...
+    async def send(self, request: HttpRequest) -> HttpResponse: ...
 ```
 
 Pass an adapter instance — or a plain callable taking an `HttpRequest` — with `with_adapter(...)` on the builder, or as the `adapter=` argument of `Client(...)` / `AsyncClient(...)`. Adapters receive the method, URL, headers, body, and effective timeout.
@@ -165,7 +167,8 @@ client.rpcs.calculator().with_header("x-service", "calculator")
 
 # Per-call overrides:
 result = (
-    client.rpcs.calculator().procs.add()
+    client.rpcs.calculator()
+    .procs.add()
     .with_header("x-call", "one-off")
     .with_retry_config(RetryConfig(max_attempts=5, initial_delay=0.05))
     .with_timeout(2.0)
@@ -187,10 +190,10 @@ from rpc_client.client import InvalidOutputError, VdlError
 try:
     client.rpcs.users().procs.get_user().execute(...)
 except VdlError as error:
-    error.message    # human-readable message
-    error.category   # optional error class, e.g. "NotFound"
-    error.code       # optional machine-readable code, e.g. "USER_NOT_FOUND"
-    error.details    # optional structured context dict
+    error.message  # human-readable message
+    error.category  # optional error class, e.g. "NotFound"
+    error.code  # optional machine-readable code, e.g. "USER_NOT_FOUND"
+    error.details  # optional structured context dict
 ```
 
 Transport and decoding failures are also `VdlError` instances, distinguished by `code`: `BAD_STATUS` (non-200), `REQUEST_TIMEOUT`, `TRANSPORT_ERROR`, `BODY_TOO_LARGE`, `DECODE_RESPONSE`, `ENCODE_INPUT`. Invalid inputs raise `InvalidInputError` before anything is sent; malformed outputs raise `InvalidOutputError`.

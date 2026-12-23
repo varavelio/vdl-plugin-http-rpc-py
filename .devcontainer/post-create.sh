@@ -22,4 +22,4 @@ chmod -R 777 /workspaces
 git config core.fileMode false
 
 # Install project dependencies using the task runner
-npm install
+npm ci

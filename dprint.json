@@ -1,18 +1,22 @@
 {
-  "json": {
-  },
-  "markdown": {
-  },
-  "yaml": {
-  },
+  "json": {},
+  "markdown": {},
+  "yaml": {},
+  "ruff": {},
   "excludes": [
     "**/*.js",
     "**/*.ts",
-    "**/*-lock.json"
+    "**/*-lock.json",
+    "**/gen/**",
+    "**/gen_types/**",
+    "**/gen_ts/**",
+    "**/rpc_client/**",
+    "**/__pycache__/**"
   ],
   "plugins": [
-    "npm:@dprint/json@0.25.2",
-    "npm:@dprint/markdown@0.26.0",
-    "npm:dprint-plugin-yaml@0.6.0"
+    "npm:@dprint/json@0.28.3",
+    "npm:@dprint/markdown@0.31.1",
+    "npm:dprint-plugin-yaml@0.6.0",
+    "npm:@dprint/ruff@0.12.8"
   ]
 }
