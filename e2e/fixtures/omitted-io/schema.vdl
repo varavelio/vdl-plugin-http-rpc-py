@@ -1,0 +1,19 @@
+@httpRpc
+type Maintenance {
+  @proc
+  ping {}
+
+  @proc
+  clearCache {
+    input {
+      namespace string
+    }
+  }
+
+  @proc
+  rotateKeys {
+    output {
+      rotatedAt datetime
+    }
+  }
+}

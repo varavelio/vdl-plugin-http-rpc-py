@@ -1,0 +1,31 @@
+enum Role {
+  Admin = "admin"
+  Viewer = "viewer"
+}
+
+enum Priority {
+  Low = 1
+  High = 2
+}
+
+@httpRpc
+type Teams {
+  @proc
+  inspect {
+    input {
+      roles Role[]
+      scores map[Priority]
+      fallback {
+        role Role
+      }
+    }
+
+    output {
+      roles Role[]
+      scores map[Priority]
+      fallback {
+        role Role
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+@httpRpc
+type Profiles {
+  @proc
+  get {
+    input {
+      userId string
+      verbose? bool
+    }
+
+    output {
+      id string
+      nickname? string
+      tags? string[]
+    }
+  }
+}

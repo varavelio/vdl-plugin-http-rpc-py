@@ -1,0 +1,37 @@
+@httpRpc
+type Profiles {
+  @proc
+  get {
+    output {
+      id string
+      age int
+    }
+  }
+
+  @proc
+  missing {
+    output {
+      id string
+      age int
+    }
+  }
+
+  @proc
+  wrongType {
+    output {
+      id string
+      age int
+    }
+  }
+
+  @proc
+  update {
+    input {
+      name string
+    }
+
+    output {
+      name string
+    }
+  }
+}

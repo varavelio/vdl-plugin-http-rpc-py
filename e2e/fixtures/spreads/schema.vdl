@@ -1,0 +1,25 @@
+type Base {
+  id string
+}
+
+type Timestamps {
+  createdAt datetime
+}
+
+@httpRpc
+type Users {
+  @proc
+  create {
+    input {
+      ...Base
+      ...Timestamps
+      email string
+    }
+
+    output {
+      ...Base
+      ...Timestamps
+      email string
+    }
+  }
+}

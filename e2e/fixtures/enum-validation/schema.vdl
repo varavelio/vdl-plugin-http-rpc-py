@@ -1,0 +1,18 @@
+enum Role {
+  Admin = "admin"
+  Viewer = "viewer"
+}
+
+@httpRpc
+type Users {
+  @proc
+  create {
+    input {
+      role Role
+    }
+
+    output {
+      role Role
+    }
+  }
+}

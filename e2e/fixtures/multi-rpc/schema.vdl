@@ -1,0 +1,30 @@
+@httpRpc
+type Users {
+  @proc
+  getUser {
+    input {
+      userId string
+    }
+
+    output {
+      id string
+      email string
+    }
+  }
+}
+
+@httpRpc
+type Orders {
+  @proc
+  createOrder {
+    input {
+      itemId string
+      quantity int
+    }
+
+    output {
+      orderId string
+      total int
+    }
+  }
+}

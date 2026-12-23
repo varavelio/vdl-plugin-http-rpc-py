@@ -1,0 +1,35 @@
+type Address {
+  street string
+  zip int
+}
+
+@httpRpc
+type Orders {
+  @proc
+  submit {
+    input {
+      customer {
+        name string
+        address Address
+      }
+
+      tags string[]
+      scores map[int]
+      matrix int[][]
+      note? string
+    }
+
+    output {
+      customer {
+        name string
+        address Address
+      }
+
+      total int
+      items {
+        sku string
+        qty int
+      }[]
+    }
+  }
+}

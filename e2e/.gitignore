@@ -1,2 +1,6 @@
 **/gen
 **/generated
+**/gen_types
+**/gen_ts
+**/rpc_client
+**/__pycache__

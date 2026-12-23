@@ -1,0 +1,29 @@
+@httpRpc
+type Calculator {
+  @proc
+  add {
+    input {
+      a int
+      b int
+    }
+
+    output {
+      sum int
+    }
+  }
+}
+
+@httpRpc
+type Users {
+  @proc
+  getUser {
+    input {
+      userId string
+    }
+
+    output {
+      id string
+      email string
+    }
+  }
+}

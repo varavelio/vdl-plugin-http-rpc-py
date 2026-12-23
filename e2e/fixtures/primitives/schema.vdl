@@ -1,0 +1,21 @@
+@httpRpc
+type Echo {
+  @proc
+  send {
+    input {
+      s string
+      i int
+      f float
+      b bool
+      dt datetime
+    }
+
+    output {
+      s string
+      i int
+      f float
+      b bool
+      dt datetime
+    }
+  }
+}

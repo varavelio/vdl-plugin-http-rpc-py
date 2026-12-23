@@ -1,0 +1,32 @@
+@httpRpc
+type Messages {
+  @proc
+  @cache("room")
+  send {
+    input {
+      roomId string
+    }
+
+    output {
+      accepted bool
+    }
+  }
+
+  @proc
+  ping {}
+}
+
+@httpRpc
+type Calculator {
+  @proc
+  add {
+    input {
+      a int
+      b int
+    }
+
+    output {
+      sum int
+    }
+  }
+}

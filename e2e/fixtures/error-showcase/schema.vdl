@@ -1,0 +1,13 @@
+@httpRpc
+type Users {
+  @proc
+  getUser {
+    input {
+      userId string
+    }
+
+    output {
+      id string
+    }
+  }
+}

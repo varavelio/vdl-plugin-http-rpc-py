@@ -1,0 +1,21 @@
+@httpRpc
+type Calculator {
+  @proc
+  add {
+    input {
+      a int
+      b int
+    }
+
+    output {
+      sum int
+    }
+  }
+
+  @proc
+  fail {
+    output {
+      sum int
+    }
+  }
+}

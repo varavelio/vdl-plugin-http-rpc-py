@@ -1,0 +1,23 @@
+@httpRpc
+type Scalars {
+  @proc
+  send {
+    input {
+      text string
+      count int
+      ratio float
+      flag bool
+      items string[]
+      big int
+    }
+
+    output {
+      text string
+      count int
+      ratio float
+      flag bool
+      items string[]
+      big int
+    }
+  }
+}

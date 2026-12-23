@@ -1,0 +1,18 @@
+type TreeNode {
+  label string
+  children? TreeNode[]
+}
+
+@httpRpc
+type Trees {
+  @proc
+  grow {
+    input {
+      node TreeNode
+    }
+
+    output {
+      root TreeNode
+    }
+  }
+}

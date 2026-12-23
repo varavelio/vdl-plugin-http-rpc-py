@@ -1,0 +1,19 @@
+@httpRpc
+type Jobs {
+  @proc
+  start {
+    input {
+      jobId string
+    }
+  }
+
+  @proc
+  status {
+    output {
+      running bool
+    }
+  }
+
+  @proc
+  reset {}
+}

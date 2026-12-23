@@ -1,0 +1,14 @@
+@httpRpc
+type Calculator {
+  @proc
+  divide {
+    input {
+      a int
+      b int
+    }
+
+    output {
+      quotient int
+    }
+  }
+}

@@ -1,0 +1,15 @@
+const config = {
+  version 1
+  plugins [
+    {
+      src "varavelio/vdl-plugin-py@v0.1.0"
+      schema "./schema.vdl"
+      outDir "./gen"
+    }
+    {
+      src "../../../dist/index.js"
+      schema "./schema.vdl"
+      outDir "./gen"
+    }
+  ]
+}

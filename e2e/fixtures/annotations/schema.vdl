@@ -1,0 +1,28 @@
+@httpRpc
+type Messages {
+  @proc
+  @meta({ tier "gold" priority 1 })
+  @cache("room")
+  send {
+    input {
+      roomId string
+      text string
+    }
+
+    output {
+      accepted bool
+    }
+  }
+
+  @proc
+  @deprecated("Use send instead.")
+  sendLegacy {
+    input {
+      text string
+    }
+
+    output {
+      accepted bool
+    }
+  }
+}
