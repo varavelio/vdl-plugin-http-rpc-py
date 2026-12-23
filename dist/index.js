@@ -3276,8 +3276,13 @@ function publicClientNames(context) {
   return names.sort();
 }
 __name(publicClientNames, "publicClientNames");
+function renderAllAssignment(names) {
+  const entries = names.map((name) => `    ${JSON.stringify(name)},`).join("\n");
+  return ["__all__ = [", entries, "]"].join("\n");
+}
+__name(renderAllAssignment, "renderAllAssignment");
 function renderAllSection(context) {
-  return `__all__ = ${renderPythonLiteral(publicClientNames(context))}`;
+  return renderAllAssignment(publicClientNames(context));
 }
 __name(renderAllSection, "renderAllSection");
 function generateInitFile(context) {
@@ -3294,7 +3299,7 @@ function generateInitFile(context) {
     imports,
     ")",
     "",
-    `__all__ = ${renderPythonLiteral(names)}`,
+    renderAllAssignment(names),
     ""
   ].join("\n");
   return { path: "__init__.py", content };

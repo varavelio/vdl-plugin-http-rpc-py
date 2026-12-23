@@ -534,8 +534,15 @@ function publicClientNames(context: GeneratorContext): string[] {
   return names.sort();
 }
 
+function renderAllAssignment(names: string[]): string {
+  const entries = names
+    .map((name) => `    ${JSON.stringify(name)},`)
+    .join("\n");
+  return ["__all__ = [", entries, "]"].join("\n");
+}
+
 function renderAllSection(context: GeneratorContext): string {
-  return `__all__ = ${renderPythonLiteral(publicClientNames(context))}`;
+  return renderAllAssignment(publicClientNames(context));
 }
 
 /**
@@ -558,7 +565,7 @@ export function generateInitFile(context: GeneratorContext): PluginOutputFile {
     imports,
     ")",
     "",
-    `__all__ = ${renderPythonLiteral(names)}`,
+    renderAllAssignment(names),
     "",
   ].join("\n");
 

@@ -67,7 +67,7 @@ Run your normal VDL generation command (`vdl generate`). The RPC block writes a 
 
 ## Plugin Options
 
-All options are optional.
+`typesImport` is required; `target` is optional.
 
 | Option        | Type   | Default  | What it changes                                                                                                                                                                                                                                      |
 | ------------- | ------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
