@@ -30,6 +30,7 @@ interface Flavor {
   clientClass: string;
   builderClass: string;
   factoryName: string;
+  rpcRegistryClass: string;
 }
 
 const SYNC_FLAVOR: Flavor = {
@@ -43,6 +44,7 @@ const SYNC_FLAVOR: Flavor = {
   clientClass: "Client",
   builderClass: "ClientBuilder",
   factoryName: "NewClient",
+  rpcRegistryClass: "_RpcRegistry",
 };
 
 const ASYNC_FLAVOR: Flavor = {
@@ -56,6 +58,7 @@ const ASYNC_FLAVOR: Flavor = {
   clientClass: "AsyncClient",
   builderClass: "AsyncClientBuilder",
   factoryName: "NewAsyncClient",
+  rpcRegistryClass: "_AsyncRpcRegistry",
 };
 
 /**
@@ -133,11 +136,13 @@ function renderTypesImport(context: GeneratorContext): string | undefined {
 function renderFlavorFacade(flavor: Flavor, context: GeneratorContext): string {
   const sections: string[] = [
     renderRootBuilder(flavor),
-    renderClientClass(flavor, context),
+    renderClientClass(flavor),
+    renderRpcRegistryClass(flavor, context),
   ];
 
   for (const service of context.services) {
     sections.push(renderServiceClass(flavor, service));
+    sections.push(renderProcRegistryClass(flavor, service));
   }
   for (const proc of context.procs) {
     sections.push(renderProcBuilder(flavor, proc));
@@ -150,6 +155,15 @@ function serviceClassName(flavor: Flavor, service: ServiceDescriptor): string {
   return flavor.isAsync
     ? `Async${service.name}ServiceClient`
     : `${service.name}ServiceClient`;
+}
+
+function procRegistryClassName(
+  flavor: Flavor,
+  service: ServiceDescriptor,
+): string {
+  return flavor.isAsync
+    ? `_Async${service.name}Procs`
+    : `_${service.name}Procs`;
 }
 
 function builderClassName(flavor: Flavor, proc: ProcDescriptor): string {
@@ -302,24 +316,7 @@ function renderRootBuilder(flavor: Flavor): string {
   });
 }
 
-function renderClientClass(flavor: Flavor, context: GeneratorContext): string {
-  const serviceAttrs = context.services
-    .map(
-      (service) =>
-        `        self._${service.pythonName} = ${serviceClassName(flavor, service)}(_core)`,
-    )
-    .join("\n");
-
-  const serviceProps = context.services
-    .map((service) =>
-      [
-        "    @property",
-        `    def ${service.pythonName}(self) -> ${serviceClassName(flavor, service)}:`,
-        `        return self._${service.pythonName}`,
-      ].join("\n"),
-    )
-    .join("\n\n");
-
+function renderClientClass(flavor: Flavor): string {
   const sections = [
     `class ${flavor.clientClass}:`,
     `    """Main VDL HTTP RPC client exposing typed access to generated procedures."""`,
@@ -347,8 +344,13 @@ function renderClientClass(flavor: Flavor, context: GeneratorContext): string {
     "        self._core = _core",
   ];
 
-  if (serviceAttrs) sections.push(serviceAttrs);
-  if (serviceProps) sections.push("", serviceProps);
+  sections.push(
+    `        self._rpcs = ${flavor.rpcRegistryClass}(_core)`,
+    "",
+    "    @property",
+    `    def rpcs(self) -> ${flavor.rpcRegistryClass}:`,
+    "        return self._rpcs",
+  );
 
   return sections.join("\n");
 }
@@ -370,10 +372,67 @@ function renderServiceClass(
     `        super().__init__(core, ${renderPythonLiteral(service.name)})`,
   ];
 
-  for (const proc of service.procs) {
+  lines.push(
+    `        self._procs = ${procRegistryClassName(flavor, service)}(core)`,
+    "",
+    "    @property",
+    `    def procs(self) -> ${procRegistryClassName(flavor, service)}:`,
+    "        return self._procs",
+  );
+
+  return lines.join("\n");
+}
+
+function renderRpcRegistryClass(
+  flavor: Flavor,
+  context: GeneratorContext,
+): string {
+  const lines: string[] = [
+    `class ${flavor.rpcRegistryClass}:`,
+    `    """Registry exposing every generated HTTP RPC service."""`,
+    "",
+    `    def __init__(self, core: ${flavor.coreType}) -> None:`,
+    "        self._core = core",
+  ];
+
+  for (const service of context.services) {
+    const comments = buildPythonCommentLines({
+      doc: service.doc,
+      annotations: service.annotations,
+      fallback: `Access the ${service.name} RPC service.`,
+    }).map((line) => `    ${line}`);
     lines.push(
       "",
-      "    @property",
+      ...comments,
+      `    def ${service.pythonName}(self) -> ${serviceClassName(flavor, service)}:`,
+      `        return ${serviceClassName(flavor, service)}(self._core)`,
+    );
+  }
+
+  return lines.join("\n");
+}
+
+function renderProcRegistryClass(
+  flavor: Flavor,
+  service: ServiceDescriptor,
+): string {
+  const lines: string[] = [
+    `class ${procRegistryClassName(flavor, service)}:`,
+    `    """Registry exposing every generated procedure builder for ${service.name}."""`,
+    "",
+    `    def __init__(self, core: ${flavor.coreType}) -> None:`,
+    "        self._core = core",
+  ];
+
+  for (const proc of service.procs) {
+    const comments = buildPythonCommentLines({
+      doc: proc.doc,
+      annotations: proc.annotations,
+      fallback: `Creates a call builder for ${proc.rpcName}.${proc.name}.`,
+    }).map((line) => `    ${line}`);
+    lines.push(
+      "",
+      ...comments,
       `    def ${proc.pythonName}(self) -> ${builderClassName(flavor, proc)}:`,
       `        return ${builderClassName(flavor, proc)}(self._core)`,
     );

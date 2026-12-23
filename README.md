@@ -82,7 +82,7 @@ from rpc_client.client import NewClient
 
 client = NewClient("http://localhost:8080/rpc").build()
 
-result = client.calculator.add.execute(CalculatorAddInput(a=10, b=32))
+result = client.rpcs.calculator().procs.add().execute(CalculatorAddInput(a=10, b=32))
 print(result.sum)
 ```
 
@@ -98,7 +98,7 @@ from rpc_client.client import NewAsyncClient
 
 async def main() -> None:
     client = NewAsyncClient("http://localhost:8080/rpc").build()
-    result = await client.calculator.add.execute({"a": 10, "b": 32})
+    result = await client.rpcs.calculator().procs.add().execute({"a": 10, "b": 32})
     print(result.sum)
 
 
@@ -161,11 +161,11 @@ client = (
 )
 
 # Service defaults, applied to every Calculator call:
-client.calculator.with_header("x-service", "calculator")
+client.rpcs.calculator().with_header("x-service", "calculator")
 
 # Per-call overrides:
 result = (
-    client.calculator.add
+    client.rpcs.calculator().procs.add()
     .with_header("x-call", "one-off")
     .with_retry_config(RetryConfig(max_attempts=5, initial_delay=0.05))
     .with_timeout(2.0)
@@ -185,7 +185,7 @@ Application errors (`ok: false` envelopes, HTTP 200) raise `VdlError` with the s
 from rpc_client.client import InvalidOutputError, VdlError
 
 try:
-    client.users.get_user.execute(...)
+    client.rpcs.users().procs.get_user().execute(...)
 except VdlError as error:
     error.message    # human-readable message
     error.category   # optional error class, e.g. "NotFound"

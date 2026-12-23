@@ -81,6 +81,13 @@ describe("generate", () => {
     expect(content).toContain("def NewClient(base_url: str)");
     expect(content).toContain("def NewAsyncClient(base_url: str)");
     expect(content).toContain("class MessagesServiceClient");
+    expect(content).toContain("class _RpcRegistry:");
+    expect(content).toContain("def rpcs(self)");
+    expect(content).toContain("def messages(self) -> MessagesServiceClient:");
+    expect(content).toContain("class _MessagesProcs:");
+    expect(content).toContain("def procs(self)");
+    expect(content).toContain("def send_message(self)");
+    expect(content).not.toContain("self._messages = MessagesServiceClient");
     expect(content).toContain("async def execute");
     expect(content).toContain("class StdlibSyncHttpAdapter");
     expect(content).toContain("class StdlibAsyncHttpAdapter");
@@ -89,7 +96,6 @@ describe("generate", () => {
     expect(content).not.toContain("VDLProcedures");
     expect(content).not.toContain("_ProcRegistry");
     expect(content).not.toContain("messages_send_message");
-    expect(content).not.toContain("def procs");
     expect(content).not.toContain("class Server");
   });
 
