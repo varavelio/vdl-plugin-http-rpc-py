@@ -112,6 +112,13 @@ describe("generate", () => {
     expect(content).not.toContain("class Server");
   });
 
+  it("uses a relative typesImport exactly as provided", () => {
+    const input = createBaseInput();
+    input.options = { typesImport: "..gen.types" };
+    const content = fileContent(generate(input), "client.py");
+    expect(content).toContain("from ..gen.types import (");
+  });
+
   it("throws when typesImport is omitted", () => {
     expect(() =>
       generate({

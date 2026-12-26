@@ -67,8 +67,13 @@ export function toInlineTypeName(
 }
 
 /**
- * Reports whether a value is a valid absolute Python dotted module path.
+ * Reports whether a value is a valid Python module path, absolute
+ * (`gen.types`) or relative (`.types`, `..types`, `.`, `..`). The value is
+ * used exactly as provided; only its syntax is checked here.
  */
 export function isPythonModulePath(value: string): boolean {
-  return /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$/u.test(value);
+  return (
+    value.length > 0 &&
+    /^\.*([A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*)?$/u.test(value)
+  );
 }

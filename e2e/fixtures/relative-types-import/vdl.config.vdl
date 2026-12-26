@@ -1,0 +1,18 @@
+const config = {
+  version 1
+  plugins [
+    {
+      src "varavelio/vdl-plugin-py@v0.1.0"
+      schema "./schema.vdl"
+      outDir "./gen/libs/contracts/python_models"
+    }
+    {
+      src "../../../dist/index.js"
+      schema "./schema.vdl"
+      outDir "./gen/apps/services/billing/rpc_client"
+      options {
+        typesImport ".....libs.contracts.python_models"
+      }
+    }
+  ]
+}

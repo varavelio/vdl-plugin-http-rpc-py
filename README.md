@@ -69,10 +69,10 @@ Run your normal VDL generation command (`vdl generate`). The RPC block writes a 
 
 `typesImport` is required; `target` is optional.
 
-| Option        | Type   | Default  | What it changes                                                                                                                                                                                                                                      |
-| ------------- | ------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `typesImport` | string | required | Absolute Python module path that exports the generated model types (for example `"gen_types"` or `"gen_types.types"`). Generate models and client into different `outDir`s: both plugins emit `__init__.py`, and VDL rejects duplicate output paths. |
-| `target`      | string | `client` | Accepted for configuration familiarity with other plugins. Must be `"client"`; this plugin is client-only.                                                                                                                                           |
+| Option        | Type   | Default  | What it changes                                                                                                                                                                                                                                                                                                                                                 |
+| ------------- | ------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `typesImport` | string | required | Python module path that exports the generated model types (for example `"gen_types"`, `"gen_types.types"`, or a relative `"..types"`). The value is used exactly as provided, so choose the form that matches your layout. Generate models and client into different `outDir`s because both plugins emit `__init__.py`, and VDL rejects duplicate output paths. |
+| `target`      | string | `client` | Accepted for configuration familiarity with other plugins. Must be `"client"`; this plugin is client-only.                                                                                                                                                                                                                                                      |
 
 ## Usage
 

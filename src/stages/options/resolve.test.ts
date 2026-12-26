@@ -28,6 +28,14 @@ describe("resolveGeneratorOptions", () => {
     ).toEqual({ target: "client", typesImport: "gen.types" });
   });
 
+  it("accepts relative typesImport paths verbatim", () => {
+    for (const typesImport of [".", "..", ".types", "..gen.types"]) {
+      expect(
+        resolveGeneratorOptions(irb.pluginInput({ options: { typesImport } })),
+      ).toEqual({ target: "client", typesImport });
+    }
+  });
+
   it("rejects the server target because this plugin is client-only", () => {
     expect(() =>
       resolveGeneratorOptions(

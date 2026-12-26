@@ -34,8 +34,15 @@ describe("python naming", () => {
   it("validates Python module paths", () => {
     expect(isPythonModulePath("gen")).toBe(true);
     expect(isPythonModulePath("gen.types")).toBe(true);
+    expect(isPythonModulePath(".gen_types")).toBe(true);
+    expect(isPythonModulePath("..gen.types")).toBe(true);
+    expect(isPythonModulePath(".")).toBe(true);
+    expect(isPythonModulePath("..")).toBe(true);
     expect(isPythonModulePath("gen-types")).toBe(false);
     expect(isPythonModulePath("gen..types")).toBe(false);
+    expect(isPythonModulePath("..gen..types")).toBe(false);
+    expect(isPythonModulePath("../gen_types")).toBe(false);
+    expect(isPythonModulePath("gen.")).toBe(false);
     expect(isPythonModulePath("")).toBe(false);
   });
 });
